@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToolBox - Free Online Tools</title>
+<meta name="description" content="Free online tools: image converter, QR code generator, PDF creator, compressor. No upload, 100% browser-based, private and fast.">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0b0b1a;--bg2:#12122a;--card:#1a1a3a;--card2:#222250;--tx:#e2e8f0;--tx2:#94a3b8;--acc:#6366f1;--acc2:#818cf8;--accA:rgba(99,102,241,.12);--ok:#22c55e;--err:#ef4444;--brd:rgba(255,255,255,.07);--r:12px;--sh:0 4px 12px rgba(0,0,0,.4)}
+[data-theme=light]{--bg:#f1f5f9;--bg2:#e2e8f0;--card:#fff;--card2:#f8fafc;--tx:#1e293b;--tx2:#64748b;--accA:rgba(99,102,241,.08);--brd:rgba(0,0,0,.08);--sh:0 4px 12px rgba(0,0,0,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.logo{font-size:1.4em;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-r{display:flex;gap:10px;align-items:center}
+select,input,textarea{background:var(--card);color:var(--tx);border:1px solid var(--brd);border-radius:8px;padding:6px 10px;font-size:.85em;outline:none;transition:border .2s}
+select:focus,input:focus,textarea:focus{border-color:var(--acc)}
+.btn{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:.85em;cursor:pointer;transition:all .2s;font-weight:600}
+.btn:hover{background:var(--acc2);transform:translateY(-1px);box-shadow:var(--sh)}
+.btn-s{background:var(--accA);color:var(--acc);font-size:.8em;padding:5px 12px}
+.btn-s:hover{background:var(--acc);color:#fff}
+.theme-btn{background:none;border:1px solid var(--brd);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--tx);font-size:1em}
+nav{display:flex;gap:4px;padding:10px 24px;background:var(--bg2);overflow-x:auto;border-bottom:1px solid var(--brd);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{background:none;border:none;color:var(--tx2);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.82em;white-space:nowrap;transition:all .2s;font-weight:500}
+.tab:hover{background:var(--accA);color:var(--tx)}
+.tab.on{background:var(--acc);color:#fff}
+main{max-width:900px;margin:0 auto;padding:24px}
+.panel{display:none;animation:fadeIn .3s}
+.panel.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tool-hd{margin-bottom:20px}
+.tool-hd h2{font-size:1.5em;margin-bottom:4px}
+.tool-hd p{color:var(--tx2);font-size:.9em}
+.dropzone{border:2px dashed var(--brd);border-radius:var(--r);padding:40px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:16px;color:var(--tx2)}
+.dropzone:hover,.dropzone.over{border-color:var(--acc);background:var(--accA)}
+.dropzone svg{width:48px;height:48px;margin-bottom:8px;opacity:.5}
+.file-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.file-item{display:flex;align-items:center;gap:12px;background:var(--card);padding:10px 14px;border-radius:8px;border:1px solid var(--brd)}
+.file-item img{width:40px;height:40px;object-fit:cover;border-radius:6px}
+.file-info{flex:1;min-width:0}
+.file-info span{display:block;font-size:.8em;color:var(--tx2)}
+.file-info strong{font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.output-area{background:var(--card);border:1px solid var(--brd);border-radius:var(--r);padding:16px;min-height:60px}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.opts label{font-size:.85em;color:var(--tx2);display:flex;align-items:center;gap:6px}
+textarea.tool-in{width:100%;min-height:120px;resize:vertical;font-family:monospace;font-size:.85em;margin-bottom:12px}
+.color-preview{width:60px;height:60px;border-radius:var(--r);border:1px solid var(--brd)}
+.pw-bar{height:6px;border-radius:3px;margin-top:8px;transition:all .3s}
+.result-txt{font-family:monospace;font-size:.85em;word-break:break-all;white-space:pre-wrap}
+.seo{max-width:900px;margin:40px auto;padding:0 24px}
+.seo h3{font-size:1.1em;margin-bottom:8px;color:var(--tx)}
+.seo p,.seo li{color:var(--tx2);font-size:.88em;line-height:1.7;margin-bottom:10px}
+footer{text-align:center;padding:30px;color:var(--tx2);font-size:.8em;border-top:1px solid var(--brd);margin-top:40px}
+@media(max-width:640px){main{padding:14px}header{padding:10px 14px}nav{padding:8px 14px}.dropzone{padding:24px}.opts{flex-direction:column}}
+[dir=rtl] header,[dir=rtl] nav,[dir=rtl] .opts,[dir=rtl] .actions,[dir=rtl] .file-item{direction:rtl}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#fff;padding:10px 20px;border-radius:8px;font-size:.85em;z-index:999;animation:fadeIn .3s}
+</style>
+</head>
+<body>
+<header><div class="logo">ToolBox</div><div class="hdr-r">
+<select id="lang"></select>
+<button class="theme-btn" id="thm" onclick="toggleTheme()">&#9790;</button>
+</div></header>
+<nav id="tabs"></nav>
+<main id="app"></main>
+<section class="seo" id="seo"></section>
+<footer id="foot"></footer>
+<script>
+/* ===== I18N ===== */
+const TOOLS=['imgconv','qrgen','img2pdf','imgcomp','imgresize','colorconv','passgen','base64','textcount','jsonformat'];
+const TYPES=['file','form','file','file','file','form','form','text','text','text'];
+const L={
+fr:{s:'ToolBox',tl:'Outils gratuits en ligne',dl:'Telecharger',da:'Tout telecharger',clr:'Effacer',cp:'Copier',go:'Convertir',drg:'Glissez vos fichiers ici',brw:'ou cliquez pour parcourir',fmt:'Format',ql:'Qualite',w:'Largeur',h:'Hauteur',sz:'Taille',keep:'Garder ratio',len:'Longueur',up:'Majuscules',lo:'Minuscules',nb:'Chiffres',sym:'Symboles',enc:'Encoder',dec:'Decoder',indent:'Indentation',gen:'Generer',words:'Mots',chars:'Caracteres',lines:'Lignes',read:'Temps de lecture',fg:'Couleur',bg:'Fond',priv:'Vos fichiers ne quittent jamais votre navigateur.',
+t:['Convertir images','Code QR','Images en PDF','Compresser','Redimensionner','Couleurs','Mot de passe','Base64','Compteur texte','JSON'],
+d:['Convertissez entre PNG, JPG, WebP, GIF, BMP','Creez des QR codes personnalises','Combinez vos images en un seul PDF','Reduisez la taille de vos images','Redimensionnez vos images facilement','Convertissez HEX, RGB, HSL instantanement','Generez des mots de passe securises','Encodez et decodez du texte en Base64','Comptez mots, caracteres et lignes','Formatez et validez votre JSON'],
+seo:['Convertissez facilement vos images entre les formats PNG, JPG, WebP, GIF et BMP. Le traitement est entierement realise dans votre navigateur, aucun fichier n\'est envoye sur un serveur. Vos donnees restent privees et le processus est instantane. Ideal pour les designers, developpeurs et createurs de contenu qui ont besoin de convertir rapidement des lots d\'images sans installer de logiciel. Glissez simplement vos fichiers et choisissez le format de sortie souhaite.',
+'Generez des QR codes personnalises a partir de n\'importe quel texte ou URL. Choisissez la taille et les couleurs pour correspondre a votre marque. Le QR code est genere localement et peut etre telecharge en image PNG. Parfait pour les cartes de visite, flyers, menus de restaurant ou tout support marketing necessitant un acces rapide a une page web.',
+'Combinez plusieurs images en un document PDF unique. Choisissez l\'orientation, le format de page et les marges. Chaque image est placee sur une page separee. Ideal pour creer des portfolios, catalogues produits ou dossiers de presentation a partir de vos photos et visuels.',
+'Compressez vos images pour reduire leur taille de fichier tout en maintenant une qualite visuelle optimale. Ajustez le niveau de qualite selon vos besoins. Le traitement se fait dans votre navigateur, vos images restent privees. Parfait pour optimiser les images destinees au web ou aux emails.',
+'Redimensionnez vos images aux dimensions exactes dont vous avez besoin. Maintenez le ratio d\'aspect ou definissez des dimensions personnalisees. Traitez plusieurs images en lot pour gagner du temps. Ideal pour preparer des images aux formats requis par les reseaux sociaux ou votre site web.',
+'Convertissez instantanement entre les formats de couleur HEX, RGB et HSL. Visualisez la couleur en temps reel et copiez le code dans le format de votre choix. Un outil essentiel pour les designers et developpeurs web qui travaillent quotidiennement avec les couleurs.',
+'Generez des mots de passe forts et securises avec notre generateur cryptographique. Choisissez la longueur et les types de caracteres inclus. L\'indicateur de force vous aide a evaluer la securite. Aucun mot de passe n\'est stocke ou transmis, tout est genere localement.',
+'Encodez du texte en Base64 ou decodez du Base64 en texte lisible. Supporte egalement l\'encodage de fichiers. Base64 est couramment utilise dans le developpement web pour integrer des donnees dans du code HTML ou CSS, ou pour transmettre des donnees binaires en texte.',
+'Comptez instantanement les mots, caracteres, lignes et estimez le temps de lecture de votre texte. Ideal pour les redacteurs, blogueurs et etudiants qui doivent respecter des limites de longueur. L\'analyse se fait en temps reel pendant que vous tapez.',
+'Formatez, validez et embellissez votre code JSON en un clic. Choisissez le niveau d\'indentation et detectez les erreurs de syntaxe instantanement. Indispensable pour les developpeurs qui travaillent avec des API, des fichiers de configuration ou des donnees structurees.']},
+en:{s:'ToolBox',tl:'Free Online Tools',dl:'Download',da:'Download all',clr:'Clear',cp:'Copy',go:'Convert',drg:'Drag your files here',brw:'or click to browse',fmt:'Format',ql:'Quality',w:'Width',h:'Height',sz:'Size',keep:'Keep ratio',len:'Length',up:'Uppercase',lo:'Lowercase',nb:'Numbers',sym:'Symbols',enc:'Encode',dec:'Decode',indent:'Indent',gen:'Generate',words:'Words',chars:'Characters',lines:'Lines',read:'Reading time',fg:'Color',bg:'Background',priv:'Your files never leave your browser.',
+t:['Image Converter','QR Code','Images to PDF','Compress','Resize','Colors','Password','Base64','Text Counter','JSON'],
+d:['Convert between PNG, JPG, WebP, GIF, BMP','Create custom QR codes','Combine images into a single PDF','Reduce image file size','Resize images easily','Convert HEX, RGB, HSL instantly','Generate secure passwords','Encode and decode Base64 text','Count words, characters and lines','Format and validate JSON'],
+seo:['Easily convert images between PNG, JPG, WebP, GIF and BMP formats. Processing is done entirely in your browser with no files uploaded to any server. Your data stays private and the conversion is instant. Perfect for designers, developers and content creators who need to quickly batch convert images without installing software.',
+'Generate custom QR codes from any text or URL. Choose size and colors to match your brand. The QR code is generated locally and can be downloaded as a PNG image. Perfect for business cards, flyers, restaurant menus or any marketing material requiring quick web access.',
+'Combine multiple images into a single PDF document. Choose orientation, page size and margins. Each image is placed on a separate page. Ideal for creating portfolios, product catalogs or presentation files from your photos and visuals.',
+'Compress your images to reduce file size while maintaining optimal visual quality. Adjust the quality level to your needs. Processing happens in your browser keeping your images private. Perfect for optimizing images for web or email use.',
+'Resize your images to exact dimensions you need. Maintain aspect ratio or set custom dimensions. Batch process multiple images to save time. Ideal for preparing images to sizes required by social media platforms or your website.',
+'Instantly convert between HEX, RGB and HSL color formats. Preview the color in real-time and copy the code in your preferred format. An essential tool for designers and web developers working with colors daily.',
+'Generate strong secure passwords with our cryptographic generator. Choose length and character types. The strength indicator helps evaluate security. No passwords are stored or transmitted, everything is generated locally in your browser.',
+'Encode text to Base64 or decode Base64 back to readable text. Also supports file encoding. Base64 is commonly used in web development to embed data in HTML or CSS, or to transmit binary data as text.',
+'Instantly count words, characters, lines and estimate reading time for your text. Ideal for writers, bloggers and students who need to meet length requirements. Analysis happens in real-time as you type.',
+'Format, validate and beautify your JSON code in one click. Choose indentation level and detect syntax errors instantly. Essential for developers working with APIs, configuration files or structured data.']},
+es:{s:'ToolBox',tl:'Herramientas gratuitas en linea',dl:'Descargar',da:'Descargar todo',clr:'Borrar',cp:'Copiar',go:'Convertir',drg:'Arrastra tus archivos aqui',brw:'o haz clic para buscar',fmt:'Formato',ql:'Calidad',w:'Ancho',h:'Alto',sz:'Tamano',keep:'Mantener proporcion',len:'Longitud',up:'Mayusculas',lo:'Minusculas',nb:'Numeros',sym:'Simbolos',enc:'Codificar',dec:'Decodificar',indent:'Sangria',gen:'Generar',words:'Palabras',chars:'Caracteres',lines:'Lineas',read:'Tiempo de lectura',fg:'Color',bg:'Fondo',priv:'Tus archivos nunca salen de tu navegador.',
+t:['Convertir imagenes','Codigo QR','Imagenes a PDF','Comprimir','Redimensionar','Colores','Contrasena','Base64','Contador texto','JSON'],
+d:['Convierte entre PNG, JPG, WebP, GIF, BMP','Crea codigos QR personalizados','Combina imagenes en un solo PDF','Reduce el tamano de tus imagenes','Redimensiona tus imagenes facilmente','Convierte HEX, RGB, HSL al instante','Genera contrasenas seguras','Codifica y decodifica texto Base64','Cuenta palabras, caracteres y lineas','Formatea y valida tu JSON'],
+seo:['Convierte facilmente tus imagenes entre formatos PNG, JPG, WebP, GIF y BMP. El procesamiento se realiza completamente en tu navegador sin enviar archivos a ningun servidor. Tus datos permanecen privados y la conversion es instantanea. Perfecto para disenadores y creadores de contenido.',
+'Genera codigos QR personalizados a partir de cualquier texto o URL. Elige tamano y colores para tu marca. El codigo se genera localmente y se descarga como imagen PNG. Ideal para tarjetas de visita, folletos y material de marketing.',
+'Combina multiples imagenes en un documento PDF unico. Elige orientacion, tamano de pagina y margenes. Cada imagen se coloca en una pagina separada. Ideal para portfolios, catalogos y presentaciones.',
+'Comprime tus imagenes para reducir el tamano del archivo manteniendo calidad visual optima. Ajusta el nivel de calidad segun tus necesidades. El proceso se realiza en tu navegador manteniendo tus imagenes privadas.',
+'Redimensiona tus imagenes a las dimensiones exactas que necesitas. Mantiene la proporcion o define dimensiones personalizadas. Procesa multiples imagenes en lote para ahorrar tiempo.',
+'Convierte instantaneamente entre formatos de color HEX, RGB y HSL. Previsualiza el color en tiempo real y copia el codigo en tu formato preferido. Herramienta esencial para disenadores y desarrolladores web.',
+'Genera contrasenas fuertes y seguras con nuestro generador criptografico. Elige longitud y tipos de caracteres. El indicador de fuerza evalua la seguridad. Nada se almacena ni transmite.',
+'Codifica texto a Base64 o decodifica Base64 a texto legible. Base64 se usa comunmente en desarrollo web para integrar datos en HTML o CSS o transmitir datos binarios como texto.',
+'Cuenta instantaneamente palabras, caracteres, lineas y estima el tiempo de lectura. Ideal para redactores, blogueros y estudiantes que deben respetar limites de longitud.',
+'Formatea, valida y embellece tu codigo JSON en un clic. Elige nivel de sangria y detecta errores de sintaxis. Esencial para desarrolladores que trabajan con APIs y datos estructurados.']},
+de:{s:'ToolBox',tl:'Kostenlose Online-Tools',dl:'Herunterladen',da:'Alle herunterladen',clr:'Loschen',cp:'Kopieren',go:'Konvertieren',drg:'Dateien hierher ziehen',brw:'oder klicken zum Durchsuchen',fmt:'Format',ql:'Qualitat',w:'Breite',h:'Hohe',sz:'Grosse',keep:'Verhaltnis beibehalten',len:'Lange',up:'Grossbuchstaben',lo:'Kleinbuchstaben',nb:'Zahlen',sym:'Symbole',enc:'Kodieren',dec:'Dekodieren',indent:'Einruckung',gen:'Generieren',words:'Worter',chars:'Zeichen',lines:'Zeilen',read:'Lesezeit',fg:'Farbe',bg:'Hintergrund',priv:'Ihre Dateien verlassen nie Ihren Browser.',
+t:['Bilder konvertieren','QR-Code','Bilder zu PDF','Komprimieren','Skalieren','Farben','Passwort','Base64','Textzahler','JSON'],
+d:['Konvertieren zwischen PNG, JPG, WebP, GIF, BMP','Erstellen Sie benutzerdefinierte QR-Codes','Kombinieren Sie Bilder zu einem PDF','Reduzieren Sie die Bildgrosse','Skalieren Sie Bilder einfach','HEX, RGB, HSL sofort konvertieren','Sichere Passworter generieren','Base64-Text kodieren und dekodieren','Worter, Zeichen und Zeilen zahlen','JSON formatieren und validieren'],
+seo:['Konvertieren Sie Bilder einfach zwischen PNG, JPG, WebP, GIF und BMP. Die Verarbeitung erfolgt vollstandig in Ihrem Browser ohne Dateien auf Server hochzuladen. Ihre Daten bleiben privat und die Konvertierung ist sofort. Perfekt fur Designer und Entwickler.',
+'Erstellen Sie benutzerdefinierte QR-Codes aus Text oder URLs. Wahlen Sie Grosse und Farben passend zu Ihrer Marke. Der QR-Code wird lokal generiert und als PNG heruntergeladen. Ideal fur Visitenkarten und Marketing.',
+'Kombinieren Sie mehrere Bilder zu einem PDF-Dokument. Wahlen Sie Ausrichtung, Seitengrosse und Rander. Jedes Bild wird auf einer separaten Seite platziert. Ideal fur Portfolios und Kataloge.',
+'Komprimieren Sie Bilder um die Dateigrosse zu reduzieren bei optimaler Qualitat. Passen Sie das Qualitatsniveau an. Die Verarbeitung erfolgt in Ihrem Browser und Ihre Bilder bleiben privat.',
+'Skalieren Sie Bilder auf exakte Abmessungen. Seitenverhaltnis beibehalten oder benutzerdefinierte Masse festlegen. Stapelverarbeitung mehrerer Bilder um Zeit zu sparen.',
+'Konvertieren Sie sofort zwischen HEX, RGB und HSL Farbformaten. Vorschau in Echtzeit und Code im bevorzugten Format kopieren. Unverzichtbar fur Designer und Webentwickler.',
+'Generieren Sie starke sichere Passworter mit unserem kryptografischen Generator. Wahlen Sie Lange und Zeichentypen. Nichts wird gespeichert oder ubertragen alles wird lokal generiert.',
+'Kodieren Sie Text zu Base64 oder dekodieren Sie Base64 zuruck. Base64 wird haufig in der Webentwicklung verwendet um Daten in HTML oder CSS einzubetten.',
+'Zahlen Sie sofort Worter, Zeichen, Zeilen und schatzen Sie die Lesezeit. Ideal fur Autoren Blogger und Studenten die Langenbegrenzungen einhalten mussen.',
+'Formatieren validieren und verschonern Sie JSON-Code mit einem Klick. Wahlen Sie die Einruckungsebene und erkennen Sie Syntaxfehler sofort. Unverzichtbar fur Entwickler.']},
+pt:{s:'ToolBox',tl:'Ferramentas online gratuitas',dl:'Baixar',da:'Baixar tudo',clr:'Limpar',cp:'Copiar',go:'Converter',drg:'Arraste seus arquivos aqui',brw:'ou clique para procurar',fmt:'Formato',ql:'Qualidade',w:'Largura',h:'Altura',sz:'Tamanho',keep:'Manter proporcao',len:'Comprimento',up:'Maiusculas',lo:'Minusculas',nb:'Numeros',sym:'Simbolos',enc:'Codificar',dec:'Decodificar',indent:'Indentacao',gen:'Gerar',words:'Palavras',chars:'Caracteres',lines:'Linhas',read:'Tempo de leitura',fg:'Cor',bg:'Fundo',priv:'Seus arquivos nunca saem do seu navegador.',
+t:['Converter imagens','QR Code','Imagens para PDF','Comprimir','Redimensionar','Cores','Senha','Base64','Contador texto','JSON'],
+d:['Converta entre PNG, JPG, WebP, GIF, BMP','Crie codigos QR personalizados','Combine imagens em um unico PDF','Reduza o tamanho das imagens','Redimensione imagens facilmente','Converta HEX, RGB, HSL instantaneamente','Gere senhas seguras','Codifique e decodifique texto Base64','Conte palavras, caracteres e linhas','Formate e valide seu JSON'],
+seo:['Converta facilmente imagens entre formatos PNG, JPG, WebP, GIF e BMP. O processamento e feito inteiramente no seu navegador sem enviar arquivos a servidores. Seus dados permanecem privados e a conversao e instantanea.',
+'Gere codigos QR personalizados a partir de texto ou URL. Escolha tamanho e cores para sua marca. O codigo e gerado localmente e baixado como PNG. Ideal para cartoes de visita e marketing.',
+'Combine multiplas imagens em um documento PDF unico. Escolha orientacao, tamanho de pagina e margens. Cada imagem e colocada em uma pagina separada. Ideal para portfolios e catalogos.',
+'Comprima imagens para reduzir o tamanho do arquivo mantendo qualidade visual otima. Ajuste o nivel de qualidade conforme necessario. O processamento acontece no seu navegador.',
+'Redimensione imagens para dimensoes exatas. Mantenha a proporcao ou defina dimensoes personalizadas. Processe multiplas imagens em lote para economizar tempo.',
+'Converta instantaneamente entre formatos HEX, RGB e HSL. Visualize a cor em tempo real e copie o codigo no formato preferido. Essencial para designers e desenvolvedores web.',
+'Gere senhas fortes e seguras com nosso gerador criptografico. Escolha comprimento e tipos de caracteres. Nada e armazenado ou transmitido, tudo e gerado localmente.',
+'Codifique texto para Base64 ou decodifique Base64 para texto legivel. Base64 e comumente usado no desenvolvimento web para incorporar dados em HTML ou CSS.',
+'Conte instantaneamente palavras, caracteres, linhas e estime o tempo de leitura. Ideal para redatores, blogueiros e estudantes que precisam respeitar limites de comprimento.',
+'Formate, valide e embeleze seu codigo JSON em um clique. Escolha o nivel de indentacao e detecte erros de sintaxe instantaneamente. Essencial para desenvolvedores.']},
+it:{s:'ToolBox',tl:'Strumenti online gratuiti',dl:'Scarica',da:'Scarica tutto',clr:'Cancella',cp:'Copia',go:'Converti',drg:'Trascina i tuoi file qui',brw:'o clicca per sfogliare',fmt:'Formato',ql:'Qualita',w:'Larghezza',h:'Altezza',sz:'Dimensione',keep:'Mantieni proporzioni',len:'Lunghezza',up:'Maiuscole',lo:'Minuscole',nb:'Numeri',sym:'Simboli',enc:'Codifica',dec:'Decodifica',indent:'Indentazione',gen:'Genera',words:'Parole',chars:'Caratteri',lines:'Righe',read:'Tempo di lettura',fg:'Colore',bg:'Sfondo',priv:'I tuoi file non lasciano mai il tuo browser.',
+t:['Convertitore immagini','Codice QR','Immagini in PDF','Comprimi','Ridimensiona','Colori','Password','Base64','Contatore testo','JSON'],
+d:['Converti tra PNG, JPG, WebP, GIF, BMP','Crea codici QR personalizzati','Combina immagini in un singolo PDF','Riduci la dimensione delle immagini','Ridimensiona le immagini facilmente','Converti HEX, RGB, HSL istantaneamente','Genera password sicure','Codifica e decodifica testo Base64','Conta parole, caratteri e righe','Formatta e valida il tuo JSON'],
+seo:['Converti facilmente le tue immagini tra i formati PNG, JPG, WebP, GIF e BMP. L\'elaborazione avviene interamente nel tuo browser senza inviare file a nessun server. I tuoi dati restano privati e la conversione e istantanea.',
+'Genera codici QR personalizzati da qualsiasi testo o URL. Scegli dimensione e colori per il tuo brand. Il codice viene generato localmente e scaricato come PNG. Ideale per biglietti da visita e marketing.',
+'Combina piu immagini in un unico documento PDF. Scegli orientamento, dimensione pagina e margini. Ogni immagine viene posizionata su una pagina separata. Ideale per portfolio e cataloghi.',
+'Comprimi le tue immagini per ridurre la dimensione del file mantenendo una qualita visiva ottimale. Regola il livello di qualita secondo le tue esigenze. L\'elaborazione avviene nel tuo browser.',
+'Ridimensiona le tue immagini alle dimensioni esatte. Mantieni le proporzioni o imposta dimensioni personalizzate. Elabora piu immagini in batch per risparmiare tempo.',
+'Converti istantaneamente tra formati colore HEX, RGB e HSL. Anteprima in tempo reale e copia il codice nel formato preferito. Strumento essenziale per designer e sviluppatori.',
+'Genera password forti e sicure con il nostro generatore crittografico. Scegli lunghezza e tipi di caratteri. Nulla viene memorizzato o trasmesso tutto viene generato localmente.',
+'Codifica testo in Base64 o decodifica Base64 in testo leggibile. Base64 e comunemente usato nello sviluppo web per incorporare dati in HTML o CSS.',
+'Conta istantaneamente parole, caratteri, righe e stima il tempo di lettura. Ideale per scrittori, blogger e studenti che devono rispettare limiti di lunghezza.',
+'Formatta, valida e abbellisci il tuo codice JSON in un clic. Scegli il livello di indentazione e rileva errori di sintassi istantaneamente. Essenziale per sviluppatori.']},
+ar:{s:'ToolBox',tl:'ادوات مجانية عبر الانترنت',dl:'تحميل',da:'تحميل الكل',clr:'مسح',cp:'نسخ',go:'تحويل',drg:'اسحب ملفاتك هنا',brw:'او انقر للتصفح',fmt:'الصيغة',ql:'الجودة',w:'العرض',h:'الارتفاع',sz:'الحجم',keep:'الحفاظ على النسبة',len:'الطول',up:'احرف كبيرة',lo:'احرف صغيرة',nb:'ارقام',sym:'رموز',enc:'ترميز',dec:'فك الترميز',indent:'المسافة البادئة',gen:'توليد',words:'كلمات',chars:'احرف',lines:'اسطر',read:'وقت القراءة',fg:'اللون',bg:'الخلفية',priv:'ملفاتك لا تغادر متصفحك ابدا.',
+t:['تحويل الصور','رمز QR','صور الى PDF','ضغط','تغيير الحجم','الالوان','كلمة مرور','Base64','عداد النص','JSON'],
+d:['حول بين PNG, JPG, WebP, GIF, BMP','انشئ رموز QR مخصصة','ادمج الصور في ملف PDF واحد','قلل حجم ملفات الصور','غير حجم صورك بسهولة','حول HEX, RGB, HSL فورا','انشئ كلمات مرور امنة','شفر وفك تشفير نص Base64','عد الكلمات والاحرف والاسطر','نسق وتحقق من JSON'],
+seo:['حول صورك بسهولة بين صيغ PNG و JPG و WebP و GIF و BMP. تتم المعالجة بالكامل في متصفحك دون ارسال ملفات الى اي خادم. بياناتك تبقى خاصة والتحويل فوري. مثالي للمصممين والمطورين.',
+'انشئ رموز QR مخصصة من اي نص او رابط. اختر الحجم والالوان لتتناسب مع علامتك التجارية. يتم انشاء الرمز محليا ويمكن تحميله كصورة PNG. مثالي لبطاقات العمل والتسويق.',
+'ادمج عدة صور في مستند PDF واحد. اختر الاتجاه وحجم الصفحة والهوامش. كل صورة توضع في صفحة منفصلة. مثالي لانشاء المحافظ والكتالوجات.',
+'اضغط صورك لتقليل حجم الملف مع الحفاظ على جودة بصرية مثالية. اضبط مستوى الجودة حسب احتياجاتك. تتم المعالجة في متصفحك وتبقى صورك خاصة.',
+'غير حجم صورك الى الابعاد الدقيقة التي تحتاجها. حافظ على النسبة او حدد ابعادا مخصصة. عالج عدة صور دفعة واحدة لتوفير الوقت.',
+'حول فوريا بين صيغ الالوان HEX و RGB و HSL. معاينة اللون في الوقت الحقيقي ونسخ الكود بالصيغة المفضلة. اداة اساسية للمصممين والمطورين.',
+'انشئ كلمات مرور قوية وامنة باستخدام مولدنا التشفيري. اختر الطول وانواع الاحرف. لا يتم تخزين او نقل اي شيء كل شيء يتم توليده محليا.',
+'شفر النص الى Base64 او فك تشفير Base64 الى نص مقروء. يستخدم Base64 بشكل شائع في تطوير الويب لتضمين البيانات في HTML او CSS.',
+'عد الكلمات والاحرف والاسطر فوريا وقدر وقت القراءة. مثالي للكتاب والمدونين والطلاب الذين يحتاجون لاحترام حدود الطول.',
+'نسق وتحقق وجمل كود JSON بنقرة واحدة. اختر مستوى المسافة البادئة واكتشف اخطاء الصياغة فورا. اساسي للمطورين.']},
+zh:{s:'ToolBox',tl:'免费在线工具',dl:'下载',da:'全部下载',clr:'清除',cp:'复制',go:'转换',drg:'将文件拖放到此处',brw:'或点击浏览',fmt:'格式',ql:'质量',w:'宽度',h:'高度',sz:'大小',keep:'保持比例',len:'长度',up:'大写',lo:'小写',nb:'数字',sym:'符号',enc:'编码',dec:'解码',indent:'缩进',gen:'生成',words:'词数',chars:'字符',lines:'行数',read:'阅读时间',fg:'颜色',bg:'背景',priv:'您的文件永远不会离开您的浏览器。',
+t:['图片转换','二维码','图片转PDF','图片压缩','调整大小','颜色转换','密码生成','Base64','文本计数','JSON格式化'],
+d:['在PNG、JPG、WebP、GIF、BMP之间转换','创建自定义二维码','将多张图片合并为PDF','减小图片文件大小','轻松调整图片尺寸','即时转换HEX、RGB、HSL','生成安全密码','编码和解码Base64文本','统计词数、字符和行数','格式化和验证JSON'],
+seo:['轻松在PNG、JPG、WebP、GIF和BMP格式之间转换图片。处理完全在浏览器中完成，无需将文件上传到任何服务器。您的数据保持私密，转换即时完成。非常适合设计师、开发人员和内容创作者。',
+'从任何文本或URL生成自定义二维码。选择大小和颜色以匹配您的品牌。二维码在本地生成，可下载为PNG图片。非常适合名片、传单和营销材料。',
+'将多张图片合并为单个PDF文档。选择方向、页面大小和边距。每张图片放在单独的页面上。非常适合创建作品集、产品目录和演示文件。',
+'压缩图片以减小文件大小，同时保持最佳视觉质量。根据需要调整质量级别。处理在浏览器中完成，图片保持私密。',
+'将图片调整为所需的精确尺寸。保持纵横比或设置自定义尺寸。批量处理多张图片以节省时间。',
+'在HEX、RGB和HSL颜色格式之间即时转换。实时预览颜色并复制首选格式的代码。设计师和Web开发人员的必备工具。',
+'使用加密生成器生成强大安全的密码。选择长度和字符类型。不存储或传输任何内容，一切都在本地生成。',
+'将文本编码为Base64或将Base64解码为可读文本。Base64常用于Web开发中在HTML或CSS中嵌入数据。',
+'即时统计词数、字符数、行数并估计阅读时间。非常适合需要遵守长度限制的作家、博主和学生。',
+'一键格式化、验证和美化JSON代码。选择缩进级别并即时检测语法错误。开发人员必备工具。']}
+};
+const LANGS=[['fr','Francais'],['en','English'],['es','Espanol'],['de','Deutsch'],['pt','Portugues'],['it','Italiano'],['ar','العربية'],['zh','中文']];
+let lang='fr',files=[];
+/* ===== UTILS ===== */
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const t=k=>L[lang][k]||k;
+const fmtSize=b=>b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+/* ===== THEME ===== */
+function toggleTheme(){const h=document.documentElement,dk=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',dk?'light':'dark');$('#thm').innerHTML=dk?'&#9728;':'&#9790;';localStorage.setItem('theme',dk?'light':'dark')}
+/* ===== LANG ===== */
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';localStorage.setItem('lang',l);render()}
+/* ===== RENDER ===== */
+let activeTool=0;
+function render(){
+$('#lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}"${c===lang?' selected':''}>${n}</option>`).join('');
+$('#tabs').innerHTML=TOOLS.map((_,i)=>`<button class="tab${i===activeTool?' on':''}" onclick="setTool(${i})">${t('t')[i]}</button>`).join('');
+$('#app').innerHTML=TOOLS.map((_,i)=>`<div class="panel${i===activeTool?' on':''}" id="p${i}"><div class="tool-hd"><h2>${t('t')[i]}</h2><p>${t('d')[i]}</p></div>${buildTool(i)}</div>`).join('');
+$('#seo').innerHTML=`<h3>${t('t')[activeTool]}</h3><p>${t('seo')[activeTool]}</p><p><em>${t('priv')}</em></p>`;
+$('#foot').textContent=`${t('s')} - ${t('tl')} | ${new Date().getFullYear()}`;
+bindEvents()}
+function setTool(i){activeTool=i;files=[];render()}
+/* ===== BUILD TOOL HTML ===== */
+function buildTool(i){
+const id=TOOLS[i];
+if(TYPES[i]==='file'){
+let opts='';
+if(id==='imgconv')opts=`<div class="opts"><label>${t('fmt')}<select id="ofmt"><option>PNG</option><option>JPEG</option><option>WebP</option><option>BMP</option><option>GIF</option></select></label><label>${t('ql')}<input type="range" id="oql" min="10" max="100" value="92" style="width:100px"><span id="oqlv">92%</span></label></div>`;
+if(id==='imgcomp')opts=`<div class="opts"><label>${t('ql')}<input type="range" id="cql" min="5" max="95" value="60" style="width:120px"><span id="cqlv">60%</span></label></div>`;
+if(id==='imgresize')opts=`<div class="opts"><label>${t('w')}<input type="number" id="rw" value="800" style="width:80px"></label><label>${t('h')}<input type="number" id="rh" value="600" style="width:80px"></label><label><input type="checkbox" id="rk" checked>${t('keep')}</label></div>`;
+if(id==='img2pdf')opts=`<div class="opts"><label>${t('fmt')}<select id="pgsz"><option value="a4">A4</option><option value="letter">Letter</option></select></label></div>`;
+return opts+`<div class="dropzone" id="dz${i}" data-ti="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"/></svg><p>${t('drg')}</p><small>${t('brw')}</small><input type="file" multiple accept="image/*" style="display:none" id="fi${i}"></div><div class="file-list" id="fl${i}"></div><div class="actions"><button class="btn" onclick="processFiles(${i})">${t('go')}</button><button class="btn btn-s" onclick="files=[];render()">${t('clr')}</button></div><div class="output-area" id="out${i}"></div>`;}
+if(id==='qrgen')return`<div class="opts"><label>URL/Text<input type="text" id="qrtxt" value="https://example.com" style="width:260px"></label><label>${t('sz')}<input type="number" id="qrsz" value="256" style="width:70px"></label><label>${t('fg')}<input type="color" id="qrfg" value="#000000"></label><label>${t('bg')}<input type="color" id="qrbg" value="#ffffff"></label></div><button class="btn" onclick="genQR()">${t('gen')}</button><div class="output-area" id="qrout" style="margin-top:12px;text-align:center"></div>`;
+if(id==='colorconv')return`<div class="opts"><label>HEX<input type="text" id="chex" value="#6366f1" oninput="convColor('hex')"></label><label>RGB<input type="text" id="crgb" value="" oninput="convColor('rgb')"></label><label>HSL<input type="text" id="chsl" value="" oninput="convColor('hsl')"></label></div><div class="color-preview" id="cprev" style="background:#6366f1"></div>`;
+if(id==='passgen')return`<div class="opts"><label>${t('len')}<input type="number" id="pwl" value="16" min="4" max="128" style="width:60px"></label><label><input type="checkbox" id="pwu" checked>${t('up')}</label><label><input type="checkbox" id="pwlo" checked>${t('lo')}</label><label><input type="checkbox" id="pwn" checked>${t('nb')}</label><label><input type="checkbox" id="pws" checked>${t('sym')}</label></div><button class="btn" onclick="genPass()">${t('gen')}</button><div class="output-area" id="pwout" style="margin-top:12px"><div class="result-txt" id="pwres" style="font-size:1.2em;letter-spacing:1px"></div><div class="pw-bar" id="pwbar"></div></div><button class="btn btn-s" style="margin-top:8px" onclick="cpTxt('pwres')">${t('cp')}</button>`;
+if(id==='base64')return`<div class="opts"><button class="btn btn-s" id="b64m" onclick="b64mode=!b64mode;render()">${t('enc')} / ${t('dec')}</button></div><textarea class="tool-in" id="b64in" placeholder="..."></textarea><button class="btn" onclick="doB64()">${t('go')}</button><div class="output-area" style="margin-top:12px"><div class="result-txt" id="b64out"></div></div><button class="btn btn-s" style="margin-top:8px" onclick="cpTxt('b64out')">${t('cp')}</button>`;
+if(id==='textcount')return`<textarea class="tool-in" id="tcin" oninput="countText()" placeholder="..." style="min-height:160px"></textarea><div class="output-area" id="tcout"></div>`;
+if(id==='jsonformat')return`<textarea class="tool-in" id="jsin" placeholder='{"key":"value"}' style="min-height:140px;font-family:monospace"></textarea><div class="opts"><label>${t('indent')}<select id="jsind"><option>2</option><option>4</option><option>8</option></select></label></div><button class="btn" onclick="fmtJSON()">${t('go')}</button><div class="output-area" style="margin-top:12px"><pre class="result-txt" id="jsout" style="max-height:300px;overflow:auto"></pre></div><button class="btn btn-s" style="margin-top:8px" onclick="cpTxt('jsout')">${t('cp')}</button>`;
+return '';}
+/* ===== EVENTS ===== */
+function bindEvents(){
+$$('.dropzone').forEach(dz=>{const i=+dz.dataset.ti,fi=$('#fi'+i);
+dz.onclick=()=>fi.click();
+fi.onchange=e=>{addFiles(e.target.files);renderFiles(i)};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files);renderFiles(i)}});
+const ql=$('#oql');if(ql)ql.oninput=()=>$('#oqlv').textContent=ql.value+'%';
+const cq=$('#cql');if(cq)cq.oninput=()=>$('#cqlv').textContent=cq.value+'%';
+const rk=$('#rk'),rw=$('#rw'),rh=$('#rh');
+if(rk&&rw)rw.oninput=()=>{if(rk.checked&&files[0]){const r=files[0]._img?files[0]._img.height/files[0]._img.width:0.75;rh.value=Math.round(rw.value*r)}};
+convColor('hex');}
+function addFiles(fl){for(const f of fl)if(f.type.startsWith('image/'))files.push(f)}
+function renderFiles(i){const c=$('#fl'+i);if(!c)return;c.innerHTML=files.map((f,j)=>`<div class="file-item"><div class="file-info"><strong>${f.name}</strong><span>${fmtSize(f.size)}</span></div><button class="btn btn-s" onclick="files.splice(${j},1);renderFiles(${i})">X</button></div>`).join('')}
+/* ===== FILE TOOLS ===== */
+function loadImg(file){return new Promise(r=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);r(img)};img.src=url})}
+async function processFiles(ti){
+const out=$('#out'+ti);out.innerHTML='<em>...</em>';const results=[];
+for(const f of files){
+const img=await loadImg(f);f._img=img;const c=document.createElement('canvas'),ctx=c.getContext('2d');
+let w=img.width,h=img.height,mime='image/png',ql=.92,name=f.name.replace(/\.[^.]+$/,'');
+if(TOOLS[ti]==='imgconv'){const fmt=$('#ofmt').value;mime='image/'+fmt.toLowerCase();ql=+$('#oql').value/100;name+='.'+fmt.toLowerCase().replace('jpeg','jpg')}
+if(TOOLS[ti]==='imgcomp'){mime=f.type||'image/jpeg';ql=+$('#cql').value/100;name+='_compressed.jpg';mime='image/jpeg'}
+if(TOOLS[ti]==='imgresize'){w=+$('#rw').value||w;h=+$('#rh').value||h;name+='_'+w+'x'+h+'.png'}
+if(TOOLS[ti]==='img2pdf'){results.push({img,name:f.name});continue}
+c.width=w;c.height=h;ctx.drawImage(img,0,0,w,h);
+const blob=await new Promise(r=>c.toBlob(r,mime,ql));
+results.push({blob,name,origSize:f.size,newSize:blob.size})}
+if(TOOLS[ti]==='img2pdf'){genPDF(results,out);return}
+out.innerHTML=results.map((r,j)=>`<div class="file-item"><div class="file-info"><strong>${r.name}</strong><span>${fmtSize(r.origSize)} &rarr; ${fmtSize(r.newSize)}</span></div><button class="btn btn-s" onclick="dlBlob(window._res[${j}].blob,'${r.name}')">${t('dl')}</button></div>`).join('');
+window._res=results;if(results.length>1)out.innerHTML+=`<button class="btn" style="margin-top:8px" onclick="window._res.forEach(r=>dlBlob(r.blob,r.name))">${t('da')}</button>`}
+function genPDF(items,out){
+const{jsPDF}=window.jspdf,sz=$('#pgsz')?$('#pgsz').value:'a4';
+const doc=new jsPDF({orientation:'portrait',unit:'mm',format:sz});
+const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+items.forEach((it,i)=>{if(i>0)doc.addPage();
+const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=it.img.width;c.height=it.img.height;ctx.drawImage(it.img,0,0);
+const d=c.toDataURL('image/jpeg',.92),ratio=Math.min((pw-20)/it.img.width,(ph-20)/it.img.height);
+const iw=it.img.width*ratio,ih=it.img.height*ratio;
+doc.addImage(d,'JPEG',(pw-iw)/2,(ph-ih)/2,iw,ih)});
+const blob=doc.output('blob');out.innerHTML=`<button class="btn" onclick="dlBlob(window._pdfBlob,'images.pdf')">${t('dl')} PDF</button>`;window._pdfBlob=blob}
+/* ===== QR ===== */
+function genQR(){const o=$('#qrout');o.innerHTML='';
+new QRCode(o,{text:$('#qrtxt').value||'hello',width:+$('#qrsz').value||256,height:+$('#qrsz').value||256,colorDark:$('#qrfg').value,colorLight:$('#qrbg').value});
+setTimeout(()=>{const img=o.querySelector('img')||o.querySelector('canvas');if(img){const b=document.createElement('button');b.className='btn btn-s';b.style.marginTop='10px';b.textContent=t('dl');b.onclick=()=>{const cv=o.querySelector('canvas');if(cv)cv.toBlob(b=>dlBlob(b,'qrcode.png'))};o.appendChild(b)}},200)}
+/* ===== COLOR ===== */
+function convColor(from){
+let r,g,b;
+if(from==='hex'){const h=$('#chex').value.replace('#','');if(h.length<6)return;r=parseInt(h.substr(0,2),16);g=parseInt(h.substr(2,2),16);b=parseInt(h.substr(4,2),16)}
+else if(from==='rgb'){const m=$('#crgb').value.match(/(\d+)/g);if(!m||m.length<3)return;[r,g,b]=m.map(Number)}
+else if(from==='hsl'){const m=$('#chsl').value.match(/(\d+)/g);if(!m||m.length<3)return;const hsl2rgb=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);return[Math.round(255*(l-a*Math.max(-1,Math.min(k(0)-3,9-k(0),1)))),Math.round(255*(l-a*Math.max(-1,Math.min(k(8)-3,9-k(8),1)))),Math.round(255*(l-a*Math.max(-1,Math.min(k(4)-3,9-k(4),1))))]};[r,g,b]=hsl2rgb(+m[0],+m[1],+m[2])}
+if(isNaN(r))return;
+const hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+const max=Math.max(r,g,b)/255,min=Math.min(r,g,b)/255,d=max-min,l=(max+min)/2;
+let h=0,s=0;if(d){s=l>.5?d/(2-max-min):d/(max+min);const rr=r/255,gg=g/255,bb=b/255;if(rr===max)h=((gg-bb)/d+(gg<bb?6:0))*60;else if(gg===max)h=((bb-rr)/d+2)*60;else h=((rr-gg)/d+4)*60}
+if(from!=='hex')$('#chex').value=hex;
+if(from!=='rgb')$('#crgb').value=`rgb(${r}, ${g}, ${b})`;
+if(from!=='hsl')$('#chsl').value=`hsl(${Math.round(h)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+$('#cprev').style.background=hex}
+/* ===== PASSWORD ===== */
+function genPass(){const l=+$('#pwl').value||16,sets=[];
+if($('#pwu').checked)sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');if($('#pwlo').checked)sets.push('abcdefghijklmnopqrstuvwxyz');
+if($('#pwn').checked)sets.push('0123456789');if($('#pws').checked)sets.push('!@#$%^&*()_+-=[]{}|;:,.<>?');
+const chars=sets.join('');if(!chars)return;const arr=new Uint32Array(l);crypto.getRandomValues(arr);
+const pw=Array.from(arr,v=>chars[v%chars.length]).join('');$('#pwres').textContent=pw;
+const str=Math.min(100,(l*sets.length*4));$('#pwbar').style.width=str+'%';
+$('#pwbar').style.background=str<40?'var(--err)':str<70?'#f59e0b':'var(--ok)'}
+/* ===== BASE64 ===== */
+let b64mode=false;
+function doB64(){const inp=$('#b64in').value;try{$('#b64out').textContent=b64mode?atob(inp):btoa(unescape(encodeURIComponent(inp)))}catch(e){$('#b64out').textContent='Error: '+e.message}}
+/* ===== TEXT COUNT ===== */
+function countText(){const v=$('#tcin').value,w=v.trim()?v.trim().split(/\s+/).length:0,c=v.length,ln=v?v.split('\n').length:0,rd=Math.ceil(w/200);
+$('#tcout').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;text-align:center">${[[t('words'),w],[t('chars'),c],[t('lines'),ln],[t('read'),rd+'min']].map(([l,v])=>`<div><div style="font-size:1.8em;font-weight:700;color:var(--acc)">${v}</div><div style="font-size:.8em;color:var(--tx2)">${l}</div></div>`).join('')}</div>`}
+/* ===== JSON ===== */
+function fmtJSON(){try{const o=JSON.parse($('#jsin').value);$('#jsout').textContent=JSON.stringify(o,null,+$('#jsind').value||2);$('#jsout').style.color='var(--tx)'}catch(e){$('#jsout').textContent='Error: '+e.message;$('#jsout').style.color='var(--err)'}}
+/* ===== COPY ===== */
+function cpTxt(id){const el=$('#'+id);navigator.clipboard.writeText(el.textContent);toast(t('cp')+'!')}
+/* ===== INIT ===== */
+const saved=localStorage.getItem('theme');if(saved)document.documentElement.setAttribute('data-theme',saved);
+const sl=localStorage.getItem('lang');if(sl&&L[sl])lang=sl;
+$('#lang').onchange=e=>setLang(e.target.value);
+render();genPass();convColor('hex');countText();
+</script>
+</body>
+</html>
